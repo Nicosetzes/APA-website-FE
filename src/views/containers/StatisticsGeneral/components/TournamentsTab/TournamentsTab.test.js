@@ -170,11 +170,8 @@ test('pairs an optional comparison in each primary-player row and marks absence'
   const primary = container.querySelector('#tournaments-primary-player')
   expect(primary.required).toBe(true)
   expect(container.querySelectorAll('tbody tr')).toHaveLength(3)
-  expect(
-    container.querySelector(
-      'tr[data-comparable="false"] [data-sample-status="not-comparable"]',
-    ),
-  ).not.toBeNull()
+  expect(container.querySelector('tr[data-comparable="false"]')).not.toBeNull()
+  expect(container.textContent).not.toContain('no comparable')
 
   changeSelect('#tournaments-comparison-player', 's')
   expect(container.querySelectorAll('tbody tr')).toHaveLength(3)

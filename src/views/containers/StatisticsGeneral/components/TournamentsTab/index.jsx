@@ -30,7 +30,6 @@ import {
   PerformancesTable,
   PerformanceLine,
   Range,
-  SampleTag,
   SortButton,
   SortIndicator,
   StatusMessage,
@@ -98,11 +97,6 @@ const PerformanceValue = ({ performance, metric, playerName, showName }) => {
       <NumericValue data-trend={trend} $trend={trend}>
         {formatPerformanceValue(performance, metric)}
       </NumericValue>
-      {metric === 'matches' && !performance.comparable && (
-        <SampleTag data-sample-status="not-comparable">
-          Menos de 5; no comparable
-        </SampleTag>
-      )}
     </PerformanceLine>
   )
 }

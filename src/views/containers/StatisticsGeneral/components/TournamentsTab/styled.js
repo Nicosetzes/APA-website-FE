@@ -437,21 +437,6 @@ export const MissingValue = styled.span`
   font-style: italic;
 `
 
-export const SampleTag = styled.span`
-  background: rgba(255, 164, 0, 0.18);
-  border-radius: 4px;
-  color: #704700;
-  display: block;
-  font-size: 0.6rem;
-  font-weight: 700;
-  margin: 0.2rem auto 0;
-  padding: 0.1rem 0.25rem;
-  width: fit-content;
-
-  @media (max-width: 760px) {
-    margin-right: 0;
-  }
-`
 
 export const StatusMessage = styled.p`
   color: rgba(0, 0, 0, 0.62);

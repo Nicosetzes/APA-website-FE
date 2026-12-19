@@ -332,3 +332,51 @@ test('chips de resultados: conserva inputs, logos, fecha y botones', () => {
   expect(container.querySelector('button[aria-label="edit"]')).not.toBeNull()
   expect(container.querySelector('button[aria-label="delete"]')).not.toBeNull()
 })
+const scoreInputs = (root) => [
+  root.querySelector('[name="scoreP1"]'),
+  root.querySelector('[name="scoreP2"]'),
+]
+test('al borrar el resultado los inputs quedan vacíos', () => {
+  render({ match: match({ scoreP1: 1, scoreP2: 16 }), canMutate: true })
+  expect(scoreInputs(container).map((input) => input.value)).toEqual([
+    '1',
+    '16',
+  ])
+  // El fixture refrescado trae el partido sin resultado (campos sin definir).
+  render({
+    match: match({
+      played: false,
+      scoreP1: undefined,
+      scoreP2: undefined,
+      playedAt: undefined,
+      playedAtPrecision: undefined,
+    }),
+    canMutate: true,
+  })
+  expect(scoreInputs(container).map((input) => input.value)).toEqual(['', ''])
+})
+test('al cargar el resultado desde el servidor los inputs lo muestran', () => {
+  render({
+    match: match({ played: false, scoreP1: undefined, scoreP2: undefined }),
+    canMutate: true,
+  })
+  render({ match: match({ scoreP1: 3, scoreP2: 2 }), canMutate: true })
+  expect(scoreInputs(container).map((input) => input.value)).toEqual(['3', '2'])
+})
+test('refrescar el fixture sin cambiar el marcador no pisa lo tipeado', () => {
+  const pending = { played: false, scoreP1: undefined, scoreP2: undefined }
+  render({ match: match(pending), canMutate: true })
+  const [inputP1] = scoreInputs(container)
+  const setValue = Object.getOwnPropertyDescriptor(
+    window.HTMLInputElement.prototype,
+    'value',
+  ).set
+  act(() => {
+    setValue.call(inputP1, '4')
+    inputP1.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  expect(inputP1.value).toBe('4')
+  // Otro partido se cargó: llega un objeto nuevo con el mismo marcador.
+  render({ match: match(pending), canMutate: true })
+  expect(scoreInputs(container)[0].value).toBe('4')
+})

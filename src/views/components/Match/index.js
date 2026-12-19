@@ -2,7 +2,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import IconButton from '@mui/material/IconButton'
 import { apiClient } from 'api/axiosConfig'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   InputContainer,
   MatchContainer,
@@ -47,6 +47,10 @@ const Match = ({ canMutate, match, getFixtureData, teamStats }) => {
     scoreP1: scoreP1,
     scoreP2: scoreP2,
   })
+
+  useEffect(() => {
+    setMatchScore({ scoreP1, scoreP2 })
+  }, [scoreP1, scoreP2])
 
   const onHandleChange = (event) => {
     if (!canMutate) return

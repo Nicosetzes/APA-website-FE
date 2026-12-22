@@ -60,6 +60,18 @@ export const ROUTES = {
     path: '/hall-of-fame',
     isPublic: true,
   },
+  YEAR_REVIEW: {
+    path: '/year-review',
+    isPublic: true,
+  },
+  YEAR_REVIEW_YEAR: {
+    path: '/year-review/:year',
+    isPublic: true,
+  },
+  YEAR_REVIEW_PLAYER: {
+    path: '/year-review/:year/:playerId',
+    isPublic: true,
+  },
   EDITS: {
     path: '/edits',
     isPublic: false,

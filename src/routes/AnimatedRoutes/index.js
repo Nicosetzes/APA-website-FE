@@ -19,6 +19,9 @@ import {
   TournamentPlayoffsPreview,
   TournamentStatistics,
   StatisticsGeneral,
+  YearReviewEntry,
+  YearReviewOverview,
+  YearReviewStory,
 } from 'views/containers'
 import { Route, Routes, useLocation } from 'react-router-dom'
 
@@ -84,6 +87,15 @@ export const AnimatedRoutes = () => {
         <Route path={ROUTES.MATCHES.path} element={<MatchListing />} />
         <Route path={ROUTES.STATISTICS.path} element={<StatisticsGeneral />} />
         <Route path={ROUTES.HALL_OF_FAME.path} element={<HallOfFame />} />
+        <Route path={ROUTES.YEAR_REVIEW.path} element={<YearReviewEntry />} />
+        <Route
+          path={ROUTES.YEAR_REVIEW_YEAR.path}
+          element={<YearReviewOverview />}
+        />
+        <Route
+          path={ROUTES.YEAR_REVIEW_PLAYER.path}
+          element={<YearReviewStory />}
+        />
 
         <Route path="/edits">
           <Route

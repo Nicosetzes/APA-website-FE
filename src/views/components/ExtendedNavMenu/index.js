@@ -33,6 +33,12 @@ const ExtendedNavMenu = () => {
       <NavLink to="/statistics" className="nav-link">
         STATS
       </NavLink>
+      {/* RESUMEN ANUAL: oculto hasta el 1/1 (descomentar este bloque).
+          La ruta /year-review sigue activa.
+      <NavLink to="/year-review" className="nav-link">
+        RESUMEN ANUAL
+      </NavLink>
+      */}
       <NavLink to="/hall-of-fame" className="nav-link">
         SALÓN DE LA FAMA
       </NavLink>

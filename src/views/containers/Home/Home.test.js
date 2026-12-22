@@ -7,6 +7,7 @@ jest.mock('api', () => ({
 jest.mock('axios', () => ({ get: jest.fn(), isCancel: jest.fn(() => false) }))
 jest.mock('cloudinary-react', () => ({ Image: () => null }))
 jest.mock('views/components', () => ({ Loader: () => null }))
+jest.mock('views/components/YearReviewBanner', () => () => null)
 
 import axios from 'axios'
 import ReactDOM from 'react-dom'

@@ -10,7 +10,7 @@ así que conviene una imagen cuadrada con la cara centrada (al menos 256×256 px
 | `collector`     | El Virrey Bianchi  |
 | `king`          | Magnus Carlsen     |
 | `rocket`        | Charly Alcaraz     |
-| `giantKiller`   | Rocky Balboa       |
+| `giantKiller`   | José Mourinho      |
 | `knockoutBeast` | Michael Jordan     |
 | `wall`          | Gianluigi Buffon   |
 | `scorer`        | Cristiano Ronaldo  |

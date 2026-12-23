@@ -58,6 +58,7 @@ export const MatchInfo = styled.div`
   color: #000;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   text-decoration: none;
 `
 
@@ -65,6 +66,7 @@ export const MatchScore = styled.div`
   align-items: center;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: space-evenly;
   margin: auto 0 1rem 0;
@@ -103,6 +105,7 @@ export const TeamTextarea = styled.textarea`
   border: 0;
   font-size: 0.875rem;
   font-weight: 800;
+  max-width: 100%;
   resize: none;
   text-align: center;
   width: 100px;
@@ -136,9 +139,13 @@ export const PlayerInput = styled.input`
 
 export const ScoreInput = styled.input`
   border: 0;
+  box-sizing: content-box;
   display: flex;
+  flex: 0 0 35px;
   font-size: 2rem;
   justify-content: center;
+  min-width: 35px;
+  padding: 0;
   text-align: center;
   width: 35px;
 

@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import { formatDate, parseDateParam } from 'utils/dates'
-import { Matchup, TeamLabel } from 'views/components/TeamCrest'
+import { Matchup, TeamCrest, TeamLabel } from 'views/components/TeamCrest'
 import AwardIcon from 'views/components/AwardIcon'
 import CharacterImage from 'views/components/CharacterImage'
 import TournamentImage from 'views/components/TournamentImage'
 import {
-  ArchetypeBadge,
   BigNumber,
   Caption,
   CenteredHighlight,
@@ -117,13 +116,11 @@ const CoverSlide = ({ data }) => (
     {data.narrative.headline && (
       <p className="headline">{data.narrative.headline}</p>
     )}
-    <CharacterImage
-      key={data.player.archetype.key}
-      characterKey={data.player.archetype.key}
-      label={data.player.archetype.label}
-      size={96}
+    <img
+      alt="APA"
+      className="cover-logo"
+      src="/images/sitioapalogo-transparent.png"
     />
-    <ArchetypeBadge>{data.player.archetype.label}</ArchetypeBadge>
     {data.narrative.intro && <p className="intro">{data.narrative.intro}</p>}
   </Cover>
 )
@@ -584,10 +581,6 @@ const OverallSlide = ({ data }) => {
           </div>
         </CenteredHighlight>
       )}
-      <Note>
-        El esperado ya incluye la diferencia de overall: mide cuánto rendiste
-        por encima o por debajo de lo que decía el rating.
-      </Note>
     </>
   )
 }
@@ -598,28 +591,26 @@ const TeamsSlide = ({ data }) => {
     <>
       <SlideHeader icon="teams">Equipos</SlideHeader>
       {teams?.mostUsed && (
-        <Highlight>
+        <FeatureHighlight className="team-feature team-most-used">
           <div className="title">Tu equipo más usado</div>
-          <div className="main">
-            <TeamLabel team={teams.mostUsed.team} size={30} />
-          </div>
+          <TeamCrest team={teams.mostUsed.team} size={96} />
+          <div className="main">{teams.mostUsed.team.name}</div>
           <div className="meta">
             {formatNumber(teams.mostUsed.matches)} partidos ·{' '}
             {formatRecord(teams.mostUsed)}
           </div>
-        </Highlight>
+        </FeatureHighlight>
       )}
       {teams?.best && (
-        <Highlight>
+        <FeatureHighlight className="team-feature team-best">
           <div className="title">Tu mejor equipo</div>
-          <div className="main">
-            <TeamLabel team={teams.best.team} size={30} />
-          </div>
+          <TeamCrest team={teams.best.team} size={96} />
+          <div className="main">{teams.best.team.name}</div>
           <div className="meta">
             {formatPercentage(teams.best.pointsPercentage)} de los puntos en{' '}
             {formatNumber(teams.best.matches)} partidos
           </div>
-        </Highlight>
+        </FeatureHighlight>
       )}
       {teams?.list?.length > 0 && (
         <>
@@ -628,7 +619,7 @@ const TeamsSlide = ({ data }) => {
             {teams.list.map((row) => (
               <li key={row.team.id}>
                 <span className="name">
-                  <TeamLabel team={row.team} />
+                  <TeamLabel team={row.team} size={32} />
                 </span>
                 <span className="meta">
                   {formatNumber(row.matches)} partidos ·{' '}

@@ -60,6 +60,8 @@ export const YEAR_REVIEW_TEXTS = {
   listError: 'No se pudieron cargar los resúmenes anuales.',
   yearNotFound: (year) => `Todavía no hay resumen anual de ${year}.`,
   playerNotFound: (year) => `Este jugador no tiene resumen de ${year}.`,
+  topMatchesTitle: 'Los mejores partidos del año',
+  topSurprisesTitle: 'Las mayores sorpresas del año',
   ownSummary: 'Ver mi resumen',
   bannerOwn: (year) => `¡Ya está tu Resumen APA ${year}! Mirá cómo te fue.`,
   bannerAll: (year) =>
@@ -330,6 +332,41 @@ const describeAwardValue = (award) => {
     default:
       return { value: formatNumber(value), detail: null }
   }
+}
+
+/** Cruce de un partido de las listas de la comunidad (contado desde el ganador). */
+export const buildListMatchup = (entry) => {
+  const match = entry?.detail?.match
+  if (!match?.score) return null
+  const [first, second] = entry.players ?? []
+  return {
+    sides: [
+      { player: first?.name, team: match.teams?.for },
+      { player: second?.name, team: match.teams?.against },
+    ],
+    score: `${match.score.for}-${match.score.against}`,
+    penalties: match.penalties
+      ? `(${match.penalties.for}-${match.penalties.against} pen.)`
+      : null,
+  }
+}
+
+const LIST_PHASES = { ...PHASE_LABELS, playin: 'Play-in' }
+
+/** "Supercopa APA 2026 · Final · 02/12/2026". */
+export const describeListMatch = (entry, formatDate) => {
+  const match = entry?.detail?.match
+  if (!match) return ''
+  const phase = match.round
+    ? LIST_PHASES[match.round] ?? null
+    : LIST_PHASES[match.type] ?? null
+  return [
+    match.tournament?.name,
+    phase,
+    formatDate ? formatDate(match.t) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 /** Ganador(es), valor y detalle de un premio, listos para mostrar. */

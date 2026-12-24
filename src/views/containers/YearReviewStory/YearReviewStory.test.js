@@ -94,7 +94,12 @@ test('pide el resumen del jugador y muestra la portada', async () => {
   const cover = $('[data-slide="cover"]').textContent
   expect(cover).toContain('Nico')
   expect(cover).toContain('Nico, el dueño del trono')
-  expect(cover).toContain('Magnus Carlsen')
+  // El personaje es la sorpresa del final: la portada lleva el logo de APA.
+  expect(cover).not.toContain('Magnus Carlsen')
+  expect($('[data-slide="cover"] img.character-image')).toBeNull()
+  expect($('[data-slide="cover"] img.cover-logo').getAttribute('src')).toBe(
+    '/images/sitioapalogo-transparent.png',
+  )
   expect(container.textContent).not.toContain('Vista previa')
   expect(confetti).toHaveBeenCalledWith(
     expect.objectContaining({ disableForReducedMotion: true }),

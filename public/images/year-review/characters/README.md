@@ -14,7 +14,7 @@ así que conviene una imagen cuadrada con la cara centrada (al menos 256×256 px
 | `knockoutBeast` | Michael Jordan     |
 | `wall`          | Gianluigi Buffon   |
 | `scorer`        | Cristiano Ronaldo  |
-| `tireless`      | Forrest Gump       |
+| `tireless`      | Javier Zanetti     |
 | `rollercoaster` | Mario Balotelli    |
 | `rebuilding`    | Ricky Centurión    |
 | `competitor`    | Ted Lasso          |

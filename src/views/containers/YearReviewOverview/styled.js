@@ -196,3 +196,75 @@ export const StatusMessage = styled.div`
     font-weight: 600;
   }
 `
+
+// Listas de la comunidad: mejores partidos y mayores sorpresas del año.
+export const SectionIntro = styled.p`
+  color: rgba(0, 0, 0, 0.75);
+  line-height: 1.45;
+  margin: 0;
+`
+
+export const MatchList = styled.ol`
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`
+
+const RANK_COLORS = {
+  1: 'var(--yellow-900)',
+  2: '#d5dbe3',
+  3: '#cd8a4b',
+}
+
+export const MatchItem = styled.li`
+  align-items: center;
+  background: linear-gradient(160deg, #002d4a 0%, var(--blue-900) 70%);
+  border: 2px solid ${({ $rank }) => RANK_COLORS[$rank] ?? 'transparent'};
+  border-radius: 14px;
+  color: #fff;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 0.75rem 0.9rem;
+
+  .rank {
+    align-items: center;
+    background-color: ${({ $rank }) =>
+      RANK_COLORS[$rank] ?? 'rgba(255, 255, 255, 0.22)'};
+    border-radius: 999px;
+    color: ${({ $rank }) => (RANK_COLORS[$rank] ? '#1b1b1b' : '#fff')};
+    display: inline-flex;
+    font-size: 0.95rem;
+    font-weight: 800;
+    height: 2.2rem;
+    justify-content: center;
+    width: 2.2rem;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .meta {
+    font-size: 0.8rem;
+    opacity: 0.85;
+    text-align: center;
+  }
+
+  .chances {
+    color: var(--yellow-900);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+  }
+`

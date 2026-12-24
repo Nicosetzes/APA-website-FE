@@ -395,7 +395,76 @@ export const buildYearReview = (overrides = {}) => ({
   awardsNarrative: {
     headline: 'Un año de locos',
     intro: 'Así fueron los Premios APA.',
+    topMatchesIntro: 'Los partidos que más se sufrieron.',
+    topSurprisesIntro: 'Los resultados que nadie vio venir.',
   },
+  topMatches: [
+    {
+      rank: 1,
+      score: 119,
+      players: [LEO, NICO],
+      detail: {
+        match: {
+          matchId: 'm-final',
+          t: '2026-12-02T23:10:31.854Z',
+          tournament: { id: 't-super', name: 'Supercopa APA 2026' },
+          type: 'playoff',
+          round: 'final',
+          score: { for: 5, against: 4 },
+          penalties: null,
+          teams: {
+            for: { id: 27, name: 'Portugal' },
+            against: { id: 1118, name: 'Netherlands' },
+          },
+          probability: { kind: 'advance', for: 0.449, against: 0.551 },
+        },
+      },
+    },
+    {
+      rank: 2,
+      score: 92,
+      players: [NICO, LEO],
+      detail: {
+        match: {
+          matchId: 'm-semi',
+          t: '2026-12-02T21:00:00.000Z',
+          tournament: { id: 't-super', name: 'Supercopa APA 2026' },
+          type: 'playoff',
+          round: 'semifinal',
+          score: { for: 5, against: 5 },
+          penalties: { for: 5, against: 4 },
+          teams: {
+            for: { id: 1118, name: 'Netherlands' },
+            against: { id: 6, name: 'USA' },
+          },
+          probability: { kind: 'advance', for: 0.777, against: 0.223 },
+        },
+      },
+    },
+  ],
+  topSurprises: [
+    {
+      rank: 1,
+      winnerExpectedScore: 0.035,
+      players: [LUCHO, LEO],
+      detail: {
+        match: {
+          matchId: 'm-upset-year',
+          t: '2026-09-15T22:26:17.999Z',
+          tournament: { id: 't-copa', name: 'Copa del Mundo 2026' },
+          type: 'regular',
+          round: null,
+          score: { for: 4, against: 1 },
+          penalties: null,
+          teams: {
+            for: { id: 1108, name: 'Scotland' },
+            against: { id: 6, name: 'Brazil' },
+          },
+          probability: { kind: 'win', for: 0.02, against: 0.95 },
+        },
+      },
+    },
+  ],
   players: [
     {
       player: LEO,

@@ -7,7 +7,10 @@ import { useAuth } from 'context/AuthContext'
 import {
   AWARD_ORDER,
   YEAR_REVIEW_TEXTS,
+  buildListMatchup,
   describeAward,
+  describeListMatch,
+  describeMatchChances,
   formatNumber,
   formatPercentage,
   getYearReviewPath,
@@ -18,15 +21,19 @@ import {
   Community,
   Container,
   Header,
+  MatchItem,
+  MatchList,
   PlayerCard,
   PlayersGrid,
   PreviewBadge,
+  SectionIntro,
   SectionTitle,
   StatusMessage,
 } from './styled'
 import { Link, useParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { formatDate } from 'utils/dates'
 
 const PAGE_MOTION = {
   initial: { opacity: 0, y: 8 },
@@ -65,6 +72,41 @@ const Award = ({ award }) => {
     </AwardCard>
   )
 }
+
+const CommunityList = ({ title, intro, entries, className, showChances }) =>
+  entries?.length ? (
+    <section className={className}>
+      <SectionTitle>{title}</SectionTitle>
+      {intro && <SectionIntro>{intro}</SectionIntro>}
+      <MatchList>
+        {entries.map((entry) => {
+          const chances = showChances
+            ? describeMatchChances(entry.detail?.match)
+            : null
+          return (
+            <MatchItem
+              key={entry.detail?.match?.matchId ?? entry.rank}
+              $rank={entry.rank}
+              data-rank={entry.rank}
+            >
+              <span className="rank">{entry.rank}</span>
+              <div className="body">
+                <Matchup matchup={buildListMatchup(entry)} />
+                {chances && (
+                  <div className="chances">
+                    {entry.players?.[0]?.name} tenía {chances}
+                  </div>
+                )}
+                <div className="meta">
+                  {describeListMatch(entry, formatDate)}
+                </div>
+              </div>
+            </MatchItem>
+          )
+        })}
+      </MatchList>
+    </section>
+  ) : null
 
 const CommunityStats = ({ community }) => (
   <Community>
@@ -184,6 +226,19 @@ const YearReviewOverview = () => {
             </AwardsGrid>
           </>
         )}
+        <CommunityList
+          className="top-matches"
+          title={YEAR_REVIEW_TEXTS.topMatchesTitle}
+          intro={data.awardsNarrative?.topMatchesIntro}
+          entries={data.topMatches}
+        />
+        <CommunityList
+          className="top-surprises"
+          title={YEAR_REVIEW_TEXTS.topSurprisesTitle}
+          intro={data.awardsNarrative?.topSurprisesIntro}
+          entries={data.topSurprises}
+          showChances
+        />
         <SectionTitle>
           {YEAR_REVIEW_TEXTS.storyTitle(data.year)} de cada jugador
         </SectionTitle>
@@ -198,7 +253,6 @@ const YearReviewOverview = () => {
               >
                 <Link to={getYearReviewPath(data.year, entry.player.id)}>
                   <span className="name">{entry.player.name}</span>
-                  <span className="archetype">{entry.archetype?.label}</span>
                   {entry.headline && (
                     <span className="headline">{entry.headline}</span>
                   )}

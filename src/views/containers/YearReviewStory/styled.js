@@ -125,14 +125,13 @@ export const Cover = styled.div`
     margin: 0;
     opacity: 0.9;
   }
-`
 
-export const ArchetypeBadge = styled.span`
-  background-color: var(--yellow-900);
-  border-radius: 999px;
-  color: #1b1b1b;
-  font-weight: 800;
-  padding: 0.35rem 0.9rem;
+  .cover-logo {
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+    height: auto;
+    max-width: 140px;
+    width: 40%;
+  }
 `
 
 export const BigNumber = styled.div`
@@ -239,6 +238,8 @@ export const Highlight = styled.div`
     letter-spacing: 0.05em;
     opacity: 0.85;
     text-transform: uppercase;
+    /* El \`.title\` global de index.css subraya: acá no va. */
+    text-decoration: none;
   }
 
   .main {

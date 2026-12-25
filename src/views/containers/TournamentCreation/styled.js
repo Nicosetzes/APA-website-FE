@@ -1,9 +1,11 @@
 import styled from 'styled-components'
 
 export const WizardContainer = styled.div`
+  box-sizing: border-box;
   max-width: 1200px;
   margin: 2rem auto;
   padding: 0 1rem;
+  width: 100%;
   min-height: calc(100vh - 200px);
   display: flex;
   flex-direction: column;

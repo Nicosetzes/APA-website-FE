@@ -1,5 +1,6 @@
 import { database } from 'api'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
+import { reconcileTeamAssignments, sameValue } from '../../reconcile'
 import {
   AssignmentCard,
   AssignmentGrid,
@@ -14,10 +15,7 @@ import {
   TeamInfo,
   TeamName,
 } from '../styled'
-import {
-  Controller,
-  useFormContext
-} from 'react-hook-form'
+import { Controller, useFormContext } from 'react-hook-form'
 
 const StepAssignments = ({ format, players }) => {
   const {
@@ -29,27 +27,29 @@ const StepAssignments = ({ format, players }) => {
 
   const selectedTeams = watch('selectedTeams') || []
   const selectedPlayers = watch('selectedPlayers') || []
-  const teamAssignments = watch('teamAssignments') || []
+  const storedAssignments = watch('teamAssignments')
   const teamsData = watch('teamsData') || []
 
-  const groups = format?.groups ?? []
+  const groups = useMemo(() => format?.groups ?? [], [format])
   const hasGroups = groups.length > 0
 
+  const teamAssignments = useMemo(
+    () =>
+      reconcileTeamAssignments({
+        assignments: storedAssignments || [],
+        selectedTeams,
+        selectedPlayers,
+        teamsData,
+        groups,
+      }),
+    [storedAssignments, selectedTeams, selectedPlayers, teamsData, groups],
+  )
+
   useEffect(() => {
-    // Initialize assignments if not already set
-    if (teamAssignments.length === 0 && selectedTeams.length > 0) {
-      const initialAssignments = selectedTeams.map((teamId) => {
-        const teamData = teamsData.find(({ team }) => team.id === teamId)
-        return {
-          teamId,
-          teamName: teamData?.team?.name || '',
-          playerId: null,
-          group: null,
-        }
-      })
-      setValue('teamAssignments', initialAssignments)
+    if (!sameValue(teamAssignments, storedAssignments || [])) {
+      setValue('teamAssignments', teamAssignments)
     }
-  }, [selectedTeams, teamAssignments.length, setValue, teamsData])
+  }, [teamAssignments, storedAssignments, setValue])
 
   const updateAssignment = (teamId, field, value) => {
     let updatedValue = value === '' ? null : value
@@ -113,7 +113,10 @@ const StepAssignments = ({ format, players }) => {
                 return 'Todos los equipos deben tener un grupo asignado'
 
               // Format validation: exactly 4 teams per group in all groups
-              if (format?.id === 'champions_league' || format?.id.includes('world_cup')) {
+              if (
+                format?.id === 'champions_league' ||
+                format?.id.includes('world_cup')
+              ) {
                 const groupCounts = {}
 
                 // Initialize all groups with 0

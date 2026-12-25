@@ -1,5 +1,6 @@
 import { database } from 'api'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
+import { reconcilePlayoffBracket, sameValue } from '../../reconcile'
 import { FormControlLabel, Radio, RadioGroup } from '@mui/material'
 import {
   StepContainer,
@@ -33,7 +34,23 @@ const StepPlayoffBracket = ({ players }) => {
 
   const selectedPlayers = watch('selectedPlayers') || []
   const teamsData = watch('teamsData') || []
-  const playoffBracket = watch('playoffBracket') || []
+  const selectedTeams = watch('selectedTeams')
+  const storedBracket = watch('playoffBracket')
+
+  const playoffBracket = useMemo(
+    () =>
+      reconcilePlayoffBracket({
+        bracket: storedBracket || [],
+        selectedTeams: selectedTeams || teamsData.map(({ team }) => team.id),
+        selectedPlayers,
+      }),
+    [storedBracket, selectedTeams, teamsData, selectedPlayers],
+  )
+  useEffect(() => {
+    if (!sameValue(playoffBracket, storedBracket || [])) {
+      setValue('playoffBracket', playoffBracket)
+    }
+  }, [playoffBracket, storedBracket, setValue])
 
   const availablePlayers = players.filter((p) => selectedPlayers.includes(p.id))
 
@@ -50,7 +67,9 @@ const StepPlayoffBracket = ({ players }) => {
   }, [playoffBracket.length, teamsData.length, setValue])
 
   const updateSlot = (matchIndex, slotKey, teamId, playerId) => {
-    const updatedBracket = [...playoffBracket]
+    const updatedBracket = playoffBracket.map((match, index) =>
+      index === matchIndex ? { ...match } : match,
+    )
 
     if (!teamId) {
       // Remove team from slot

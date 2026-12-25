@@ -114,7 +114,7 @@ const TournamentStatistics = () => {
             {playerError}
           </div>
         ) : playerStats ? (
-          <StatsLayout playerStats={playerStats} />
+          <StatsLayout key={playerId} playerStats={playerStats} />
         ) : null
       ) : null}
     </StatisticsContainer>

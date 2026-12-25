@@ -37,7 +37,6 @@ const recapDocument = {
   updatedAt: '2026-10-12T10:00:00.000Z',
 }
 
-const recapUrl = '/tournaments/t1/recap'
 const requestedUrls = () => apiClient.get.mock.calls.map(([url]) => url)
 
 let container
@@ -56,18 +55,17 @@ afterEach(() => {
   jest.resetAllMocks()
 })
 
-const mockApi = (recapResult) => {
+const mockApi = () => {
   apiClient.get.mockImplementation((url) => {
     if (url === '/tournaments/t1/summary') {
       return Promise.resolve({
         data: { matches: { totalPlayed: 0, recent: [] }, participants: [] },
       })
     }
-    return recapResult()
+    return Promise.reject(new Error(`unexpected ${url}`))
   })
 }
-
-const renderTournament = (tournamentData) =>
+const renderTournament = (tournamentData, recapContext = {}) =>
   act(async () => {
     ReactDOM.render(
       <MemoryRouter initialEntries={['/tournaments/t1']}>
@@ -79,6 +77,9 @@ const renderTournament = (tournamentData) =>
                   canMutate: false,
                   refreshTournament: jest.fn(),
                   tournamentData,
+                  tournamentRecap: null,
+                  recapError: null,
+                  ...recapContext,
                 }}
               />
             }
@@ -90,7 +91,6 @@ const renderTournament = (tournamentData) =>
       container,
     )
   })
-
 const finishedTournament = {
   format: 'league_playin_playoff',
   legacy: false,
@@ -98,61 +98,38 @@ const finishedTournament = {
   ongoing: false,
   teams: [],
 }
-
-test('200: un torneo terminado con recap muestra la crónica con markdown', async () => {
-  mockApi(() =>
-    Promise.resolve({ data: { success: true, data: recapDocument } }),
-  )
-  await renderTournament(finishedTournament)
-
-  expect(requestedUrls()).toContain(recapUrl)
+test('con crónica, el resumen muestra un adelanto y el enlace a la tab', async () => {
+  mockApi()
+  await renderTournament(finishedTournament, { tournamentRecap: recapDocument })
+  expect(requestedUrls()).not.toContain('/tournaments/t1/recap')
   const section = container.querySelector('section[aria-label]')
   expect(section.querySelector('h2').textContent).toBe('Crónica del torneo')
   expect(section.textContent).toContain('Nico levanta su quinta Superliga')
-  expect(section.querySelectorAll('h2')[1].textContent).toBe('Así se jugó')
-  expect(section.querySelector('strong').textContent).toBe('la final')
-  expect(section.textContent).not.toContain('**')
-  expect(section.querySelector('script')).toBeNull()
+  expect(section.textContent).toContain('Resumen corto')
+  expect(section.textContent).not.toContain('Así se jugó')
+  const link = section.querySelector('a')
+  expect(link.getAttribute('href')).toBe('/tournaments/t1/cronica')
+  expect(link.textContent).toContain('Leer la crónica completa')
 })
-
-test('404: sin recap no hay tarjeta ni error', async () => {
-  mockApi(() =>
-    Promise.reject({
-      response: {
-        status: 404,
-        data: { success: false, error: { code: 'TOURNAMENT_RECAP_NOT_FOUND' } },
-      },
-    }),
-  )
+test('sin crónica no hay tarjeta ni error', async () => {
+  mockApi()
   await renderTournament(finishedTournament)
-
-  expect(requestedUrls()).toContain(recapUrl)
   expect(container.textContent).not.toContain('Crónica del torneo')
   expect(container.textContent).not.toContain('No se pudo cargar la crónica')
-  expect(consoleError).not.toHaveBeenCalled()
 })
-
-test('error: una falla distinta de 404 muestra un aviso sin romper la vista', async () => {
-  mockApi(() => Promise.reject({ response: { status: 500 } }))
-  await renderTournament(finishedTournament)
-
+test('un error al cargar la crónica se avisa sin romper la vista', async () => {
+  mockApi()
+  await renderTournament(finishedTournament, {
+    recapError: 'No se pudo cargar la crónica del torneo',
+  })
   expect(container.textContent).toContain('No se pudo cargar la crónica')
   expect(container.textContent).toContain('Información del Torneo')
 })
-
-test('error de red (sin response) también muestra el aviso', async () => {
-  mockApi(() => Promise.reject(new Error('Network Error')))
-  await renderTournament(finishedTournament)
-
-  expect(container.textContent).toContain('No se pudo cargar la crónica')
-})
-
-test('un torneo en curso no pide ni muestra la crónica', async () => {
-  mockApi(() =>
-    Promise.resolve({ data: { success: true, data: recapDocument } }),
+test('un torneo en curso no muestra la crónica', async () => {
+  mockApi()
+  await renderTournament(
+    { ...finishedTournament, ongoing: true },
+    { tournamentRecap: recapDocument },
   )
-  await renderTournament({ ...finishedTournament, ongoing: true })
-
-  expect(requestedUrls()).not.toContain(recapUrl)
   expect(container.textContent).not.toContain('Crónica del torneo')
 })

@@ -1,5 +1,5 @@
 import { Image } from 'cloudinary-react'
-import Markdown from 'markdown-to-jsx'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import StarIcon from '@mui/icons-material/Star'
 import { formatDateTime } from 'utils/dates'
 import { formatPlayedAt } from 'utils/playedAt'
@@ -31,11 +31,11 @@ import {
   OutcomeWrapper,
   ParticipantsTable,
   PlayerName,
-  RecapHeadline,
-  RecapSection,
   RecapStatus,
-  RecapText,
-  RecapTitle,
+  RecapTeaser,
+  RecapTeaserHeadline,
+  RecapTeaserLink,
+  RecapTeaserText,
   RecentMatchesSection,
   TeamInfo,
   TeamLogo,
@@ -49,11 +49,17 @@ import { apiClient, getApiErrorMessage } from 'api/axiosConfig'
 import { cloudName, database } from 'api'
 import { confirmDialog, toast } from 'utils/notifications'
 import { useCallback, useEffect, useState } from 'react'
-import { useOutletContext, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
 
 const Tournament = () => {
   const isSm = useMediaQuery({ query: '(min-width: 576px)' })
-  const { canMutate, refreshTournament, tournamentData } = useOutletContext()
+  const {
+    canMutate,
+    recapError,
+    refreshTournament,
+    tournamentData,
+    tournamentRecap,
+  } = useOutletContext()
   const { tournament } = useParams()
   const [tournamentSummary, setTournamentSummary] = useState(null)
   const [summaryError, setSummaryError] = useState(null)
@@ -76,32 +82,6 @@ const Tournament = () => {
   useEffect(() => {
     fetchSummary()
   }, [fetchSummary])
-
-  const isOngoing = tournamentData?.ongoing
-  const [tournamentRecap, setTournamentRecap] = useState(null)
-  const [recapError, setRecapError] = useState(null)
-
-  useEffect(() => {
-    setTournamentRecap(null)
-    setRecapError(null)
-    if (isOngoing) return undefined
-
-    let cancelled = false
-    const fetchRecap = async () => {
-      try {
-        const { data } = await apiClient.get(`/tournaments/${tournament}/recap`)
-        if (!cancelled) setTournamentRecap(data?.data || null)
-      } catch (error) {
-        if (cancelled || error?.response?.status === 404) return
-        console.error(error)
-        setRecapError('No se pudo cargar la crónica del torneo')
-      }
-    }
-    fetchRecap()
-    return () => {
-      cancelled = true
-    }
-  }, [tournament, isOngoing])
 
   if (statsLoading) return <PageLoader />
   if (summaryError) {
@@ -274,25 +254,29 @@ const Tournament = () => {
         )}
 
         {!ongoing && (tournamentRecap || recapError) && (
-          <RecapSection aria-label="Crónica del torneo">
-            <RecapTitle>Crónica del torneo</RecapTitle>
+          <RecapTeaser aria-label="Crónica del torneo">
+            <h2>Crónica del torneo</h2>
             {tournamentRecap ? (
               <>
                 {tournamentRecap.headline && (
-                  <RecapHeadline>{tournamentRecap.headline}</RecapHeadline>
+                  <RecapTeaserHeadline>
+                    {tournamentRecap.headline}
+                  </RecapTeaserHeadline>
                 )}
-                <RecapText>
-                  <Markdown
-                    options={{ disableParsingRawHTML: true, forceBlock: true }}
-                  >
-                    {tournamentRecap.recap}
-                  </Markdown>
-                </RecapText>
+                {tournamentRecap.summary && (
+                  <RecapTeaserText>{tournamentRecap.summary}</RecapTeaserText>
+                )}
+                <RecapTeaserLink
+                  as={Link}
+                  to={`/tournaments/${tournament}/cronica`}
+                >
+                  Leer la crónica completa <ArrowForwardIcon />
+                </RecapTeaserLink>
               </>
             ) : (
               <RecapStatus>{recapError}</RecapStatus>
             )}
-          </RecapSection>
+          </RecapTeaser>
         )}
 
         {tournamentSummary?.matches?.recent?.length > 0 && (

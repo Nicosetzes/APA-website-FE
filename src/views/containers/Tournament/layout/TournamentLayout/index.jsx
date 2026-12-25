@@ -50,6 +50,41 @@ const TournamentLayout = () => {
     return () => controllerRef.current?.abort()
   }, [fetchTournament])
 
+  const isOngoing = tournamentData?.ongoing
+  const hasTournamentData = Boolean(tournamentData)
+  const [recap, setRecap] = useState({
+    data: null,
+    error: null,
+    loading: false,
+  })
+  useEffect(() => {
+    if (!hasTournamentData || isOngoing) {
+      setRecap({ data: null, error: null, loading: false })
+      return undefined
+    }
+    let cancelled = false
+    setRecap({ data: null, error: null, loading: true })
+    apiClient
+      .get(`/tournaments/${tournament}/recap`)
+      .then(({ data }) => {
+        if (cancelled) return
+        setRecap({ data: data?.data || null, error: null, loading: false })
+      })
+      .catch((error) => {
+        if (cancelled) return
+        const missing = error?.response?.status === 404
+        if (!missing) console.error(error)
+        setRecap({
+          data: null,
+          error: missing ? null : 'No se pudo cargar la crónica del torneo',
+          loading: false,
+        })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [tournament, hasTournamentData, isOngoing])
+
   const refreshTournament = useCallback(
     () => fetchTournament({ silent: true }),
     [fetchTournament],
@@ -75,13 +110,23 @@ const TournamentLayout = () => {
         <TournamentTabs
           cloudinary_id={tournamentData.cloudinary_id}
           format={tournamentData.format}
+          hasRecap={Boolean(recap.data)}
           legacy={tournamentData.legacy}
           name={tournamentData.name}
           tournamentId={tournament}
         />
       )}
       {tournamentData ? (
-        <Outlet context={{ tournamentData, canMutate, refreshTournament }} />
+        <Outlet
+          context={{
+            tournamentData,
+            canMutate,
+            refreshTournament,
+            tournamentRecap: recap.data,
+            recapError: recap.error,
+            recapLoading: recap.loading,
+          }}
+        />
       ) : (
         <div style={{ margin: '2rem auto' }}>No se encontró el torneo</div>
       )}

@@ -222,7 +222,7 @@ export const FilterBar = styled.div`
   border-radius: 12px;
   display: grid;
   gap: 0.9rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0 auto 1.5rem;
   max-width: 900px;
   padding: 1rem;
@@ -230,6 +230,29 @@ export const FilterBar = styled.div`
   @media (max-width: 700px) {
     grid-template-columns: 1fr;
   }
+`
+
+export const PeriodRow = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  grid-column: 1 / -1;
+  text-align: left;
+
+  > span {
+    color: rgba(0, 0, 0, 0.65);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  > div {
+    margin-bottom: 0;
+  }
+`
+
+export const PlayerFilterBar = styled(FilterBar)`
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 360px;
 `
 
 export const SelectField = styled.label`

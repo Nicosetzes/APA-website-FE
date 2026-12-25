@@ -148,10 +148,25 @@ test('opens a rivalry card and renders its detailed record', async () => {
   expect(expectedSection.textContent).toContain('60,0 %')
   expect(expectedSection.textContent).toContain('+15,0 pp')
   expect(expectedSection.textContent).toContain('-15,0 pp')
-  const periodSelect = [...container.querySelectorAll('select')].find(
-    (select) => select.parentElement.textContent.includes('Período'),
+  const allHistory = [...container.querySelectorAll('button')].find(
+    (button) => button.textContent === 'Todo el historial',
   )
-  expect(periodSelect.options[0].textContent).toBe('Todo el historial')
+  expect(allHistory.getAttribute('aria-pressed')).toBe('true')
+  const yearSelect = container.querySelector('select[aria-label="Año"]')
+  act(() => {
+    yearSelect.value = '2024'
+    yearSelect.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await flush()
+  expect(apiClient.get).toHaveBeenLastCalledWith(
+    '/statistics/head-to-head/1/2',
+    expect.objectContaining({
+      params: expect.objectContaining({
+        dateFrom: '2024-01-01',
+        dateTo: '2024-12-31',
+      }),
+    }),
+  )
 })
 
 test('keeps the rivalry detail usable when rating data is absent', async () => {
@@ -189,4 +204,57 @@ test('keeps the rivalry detail usable when rating data is absent', async () => {
   expect(
     container.querySelector('[aria-labelledby="head-to-head-expected-title"]'),
   ).toBeNull()
+})
+test('filters rivalry cards by the selected player', async () => {
+  const pairFor = (playerA, playerB) => ({
+    ...summary.pairs[0],
+    playerA,
+    playerB,
+  })
+  const nico = { id: '1', name: 'Nico' }
+  const santi = { id: '2', name: 'Santi' }
+  const juan = { id: '3', name: 'Juan' }
+  apiClient.get.mockImplementation((url) => {
+    if (url === '/statistics/head-to-head')
+      return Promise.resolve({
+        data: {
+          players: [nico, santi, juan],
+          pairs: [
+            pairFor(nico, santi),
+            pairFor(nico, juan),
+            pairFor(santi, juan),
+          ],
+        },
+      })
+    if (url === '/tournaments') return Promise.resolve({ data: [] })
+    return Promise.reject(new Error(`unexpected ${url}`))
+  })
+  await act(async () => {
+    ReactDOM.render(
+      <MemoryRouter initialEntries={['/statistics?tab=head-to-head']}>
+        <HeadToHeadTab />
+      </MemoryRouter>,
+      container,
+    )
+  })
+  await flush()
+  const cards = () =>
+    [...container.querySelectorAll('button')].filter((button) =>
+      button.getAttribute('aria-label')?.startsWith('Ver historial entre'),
+    )
+  expect(cards()).toHaveLength(3)
+  const playerSelect = [...container.querySelectorAll('select')].find(
+    (select) => select.parentElement.textContent.includes('Jugador'),
+  )
+  expect([...playerSelect.options].map((option) => option.textContent)).toEqual(
+    ['Todos', 'Juan', 'Nico', 'Santi'],
+  )
+  act(() => {
+    playerSelect.value = '3'
+    playerSelect.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  expect(cards().map((card) => card.getAttribute('aria-label'))).toEqual([
+    'Ver historial entre Nico y Juan',
+    'Ver historial entre Santi y Juan',
+  ])
 })

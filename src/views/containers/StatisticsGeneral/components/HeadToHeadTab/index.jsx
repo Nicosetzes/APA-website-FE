@@ -2,12 +2,8 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import { database } from 'api'
 import { apiClient, getApiErrorMessage } from 'api/axiosConfig'
-import {
-  getPeriodOptions,
-  getShortcutRange,
-  getTodayArgentina,
-} from 'utils/ratingHistory'
 import { Loader } from 'views/components'
+import PeriodShortcuts from 'views/components/PeriodShortcuts'
 import { SpinnerContainer } from '../../styled'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -36,6 +32,8 @@ import {
   PairGrid,
   PairPlayer,
   PairSummary,
+  PeriodRow,
+  PlayerFilterBar,
   ScoreCenter,
   Scoreboard,
   SelectField,
@@ -58,14 +56,6 @@ const ROUND_LABELS = {
   semifinal: 'Semifinal',
   final: 'Final',
 }
-
-const PERIOD_SLUGS = [
-  'ultimo-mes',
-  'ultimos-3-meses',
-  'ultimos-6-meses',
-  'ultimo-anio',
-  'todo',
-]
 
 const signed = (value) => `${value > 0 ? '+' : ''}${value}`
 const formatRound = (round) => ROUND_LABELS[round] || round
@@ -216,20 +206,28 @@ const HeadToHeadTab = () => {
   const playerB = searchParams.get('playerB') || ''
   const stage = searchParams.get('h2hStage') || ''
   const tournamentId = searchParams.get('h2hTournamentId') || ''
-  const periodSlug = searchParams.get('h2hPeriod') || 'todo'
   const dateFrom = searchParams.get('h2hDateFrom') || ''
   const dateTo = searchParams.get('h2hDateTo') || ''
+  const playerFilter = searchParams.get('h2hPlayer') || ''
   const hasSelectedPair = Boolean(playerA && playerB && playerA !== playerB)
 
-  const today = getTodayArgentina()
-  const periodOptions = useMemo(() => {
-    const { shortcuts, years } = getPeriodOptions(today)
-    const visibleShortcuts = shortcuts.filter(
-      ({ slug }) => PERIOD_SLUGS.includes(slug) && slug !== 'todo',
+  const playerOptions = useMemo(
+    () =>
+      [...(summary?.players || [])].sort((a, b) =>
+        a.name.localeCompare(b.name, 'es'),
+      ),
+    [summary],
+  )
+
+  const visiblePairs = useMemo(() => {
+    const pairs = summary?.pairs || []
+    if (!playerFilter) return pairs
+    return pairs.filter(
+      (pair) =>
+        String(pair.playerA.id) === playerFilter ||
+        String(pair.playerB.id) === playerFilter,
     )
-    const allHistory = shortcuts.find(({ slug }) => slug === 'todo')
-    return [allHistory, ...visibleShortcuts, ...years].filter(Boolean)
-  }, [today])
+  }, [summary, playerFilter])
 
   const setFilters = useCallback(
     (changes) => {
@@ -334,15 +332,6 @@ const HeadToHeadTab = () => {
       h2hDateTo: '',
     })
 
-  const selectPeriod = (slug) => {
-    const range = slug === 'todo' ? null : getShortcutRange(slug, today)
-    setFilters({
-      h2hPeriod: slug === 'todo' ? '' : slug,
-      h2hDateFrom: range?.dateFrom || '',
-      h2hDateTo: range?.dateTo || '',
-    })
-  }
-
   if (summaryError) {
     return <ErrorState role="alert">{summaryError}</ErrorState>
   }
@@ -361,8 +350,29 @@ const HeadToHeadTab = () => {
 
       {!hasSelectedPair ? (
         <>
+          <PlayerFilterBar>
+            <SelectField>
+              <span>Jugador</span>
+              <select
+                value={playerFilter}
+                onChange={(event) =>
+                  setFilters({ h2hPlayer: event.target.value })
+                }
+              >
+                <option value="">Todos</option>
+                {playerOptions.map((player) => (
+                  <option key={player.id} value={String(player.id)}>
+                    {player.name}
+                  </option>
+                ))}
+              </select>
+            </SelectField>
+          </PlayerFilterBar>
+          {visiblePairs.length === 0 && (
+            <EmptyState>No hay cruces para el jugador elegido.</EmptyState>
+          )}
           <PairGrid>
-            {summary.pairs.map((pair) => (
+            {visiblePairs.map((pair) => (
               <PairCard
                 type="button"
                 key={`${pair.playerA.id}-${pair.playerB.id}`}
@@ -418,6 +428,20 @@ const HeadToHeadTab = () => {
           </BackButton>
 
           <FilterBar>
+            <PeriodRow>
+              <span>Período</span>
+              <PeriodShortcuts
+                dateFrom={dateFrom}
+                dateTo={dateTo}
+                onChange={(range) =>
+                  setFilters({
+                    h2hPeriod: '',
+                    h2hDateFrom: range.dateFrom,
+                    h2hDateTo: range.dateTo,
+                  })
+                }
+              />
+            </PeriodRow>
             <SelectField>
               <span>Tipo de partido</span>
               <select
@@ -446,19 +470,6 @@ const HeadToHeadTab = () => {
                 {tournaments.map((tournament) => (
                   <option key={tournament._id} value={tournament._id}>
                     {tournament.name}
-                  </option>
-                ))}
-              </select>
-            </SelectField>
-            <SelectField>
-              <span>Período</span>
-              <select
-                value={periodSlug}
-                onChange={(event) => selectPeriod(event.target.value)}
-              >
-                {periodOptions.map((option) => (
-                  <option key={option.slug} value={option.slug}>
-                    {option.label}
                   </option>
                 ))}
               </select>

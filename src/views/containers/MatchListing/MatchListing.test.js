@@ -477,3 +477,25 @@ describe('pickers de fecha (DD/MM/YYYY en pantalla, YYYY-MM-DD en la URL)', () =
     expect(lastRequest()).toBe('http://api/matches?page=1')
   })
 })
+test('los atajos de período setean dateFrom y dateTo', async () => {
+  await navigateTo('/matches')
+  const yearSelect = container.querySelector('select[aria-label="Año"]')
+  act(() => {
+    yearSelect.value = '2024'
+    yearSelect.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await flush()
+  const last = matchesRequests().at(-1)
+  expect(last).toContain('dateFrom=2024-01-01')
+  expect(last).toContain('dateTo=2024-12-31')
+  expect(yearSelect.value).toBe('2024')
+  const allHistory = [...container.querySelectorAll('button')].find(
+    (button) => button.textContent === 'Todo el historial',
+  )
+  act(() => {
+    allHistory.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  })
+  await flush()
+  expect(matchesRequests().at(-1)).not.toContain('dateFrom')
+  expect(allHistory.getAttribute('aria-pressed')).toBe('true')
+})

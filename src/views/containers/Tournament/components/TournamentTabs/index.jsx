@@ -91,6 +91,7 @@ const TournamentImage = styled.div`
 const TournamentTabs = ({
   cloudinary_id,
   format,
+  hasRecap = false,
   legacy,
   name,
   tournamentId,
@@ -100,6 +101,7 @@ const TournamentTabs = ({
 
   const activeTab = useMemo(() => {
     const path = location.pathname
+    if (path.includes('/cronica')) return 'cronica'
     if (path.includes('/fixture')) return 'fixture'
     if (path.includes('/standings')) return 'clasificacion'
     if (path.includes('/simulator')) return 'simulador'
@@ -114,6 +116,14 @@ const TournamentTabs = ({
     const tabsArray = [
       { id: 'resumen', label: 'Resumen', path: `/tournaments/${tournamentId}` },
     ]
+
+    if (hasRecap) {
+      tabsArray.push({
+        id: 'cronica',
+        label: 'Crónica',
+        path: `/tournaments/${tournamentId}/cronica`,
+      })
+    }
 
     if (!legacy) {
       if (format !== 'playoff') {
@@ -169,7 +179,7 @@ const TournamentTabs = ({
     }
 
     return tabsArray
-  }, [format, tournamentId])
+  }, [format, hasRecap, legacy, tournamentId])
 
   const handleTabClick = (path) => {
     navigate(path)

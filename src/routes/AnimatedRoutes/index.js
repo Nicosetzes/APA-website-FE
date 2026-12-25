@@ -17,6 +17,7 @@ import {
   TournamentPlayoffs,
   TournamentStandings,
   TournamentPlayoffsPreview,
+  TournamentRecap,
   TournamentStatistics,
   StatisticsGeneral,
   YearReviewEntry,
@@ -48,6 +49,7 @@ export const AnimatedRoutes = () => {
           />
           <Route path=":tournament" element={<TournamentLayout />}>
             <Route index element={<Tournament />} />
+            <Route path="cronica" element={<TournamentRecap />} />
             <Route path="fixture" element={<TournamentFixture />} />
             <Route path="standings" element={<TournamentStandings />} />
             <Route

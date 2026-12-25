@@ -2,6 +2,7 @@ import { cloudName } from 'api'
 import { apiClient, getApiErrorMessage } from 'api/axiosConfig'
 import { Image } from 'cloudinary-react'
 import { Loader } from 'views/components'
+import PeriodShortcuts from 'views/components/PeriodShortcuts'
 import { SectionTitle } from '../../styled'
 import {
   buildGlobalUpsetMatchesLink,
@@ -186,6 +187,13 @@ const GlobalUpsets = () => {
           : 'Victorias de quienes tenían menos chances previas, desde la más improbable.'}
       </Intro>
 
+      <PeriodShortcuts
+        dateFrom={filters.dateFrom}
+        dateTo={filters.dateTo}
+        onChange={(range) =>
+          setSearchParams(updateUpsetsSearchParams(searchParams, range))
+        }
+      />
       <Filters aria-label="Filtros de mayores sorpresas">
         <FilterField>
           <span>Desde</span>

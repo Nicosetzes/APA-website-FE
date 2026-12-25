@@ -1,5 +1,7 @@
 import { MatchBox } from '../index'
 import { database } from 'api'
+import { useSearchParams } from 'react-router-dom'
+import { useMemo, useState } from 'react'
 import {
   FormBadge,
   FormRow,
@@ -22,6 +24,7 @@ import {
   TeamName,
   TeamRecord,
   TeamsGrid,
+  TeamsHint,
 } from './styled'
 
 const FORM_COLORS = { W: '#22c55e', D: '#eab308', L: '#ef4444' }
@@ -29,8 +32,30 @@ const FORM_LABELS = { W: 'V', D: 'E', L: 'D' }
 const STREAK_LABELS = { W: 'victoria', D: 'empate', L: 'derrota' }
 const STREAK_COLORS = { W: '#22c55e', D: '#eab308', L: '#ef4444' }
 
+const playerTeamId = (match, playerId) =>
+  String(
+    String(match.playerP1?.id) === String(playerId)
+      ? match.teamP1?.id
+      : match.teamP2?.id,
+  )
+
 const StatsLayout = ({ playerStats }) => {
   const { matches, stats, teams, bestTeam, worstTeam } = playerStats
+  const [searchParams] = useSearchParams()
+  const playerId = searchParams.get('player')
+  const [selectedTeamId, setSelectedTeamId] = useState(null)
+  const selectedTeam = teams.find(({ id }) => String(id) === selectedTeamId)
+  const visibleMatches = useMemo(
+    () =>
+      selectedTeam
+        ? matches.filter(
+            (match) => playerTeamId(match, playerId) === selectedTeamId,
+          )
+        : matches,
+    [matches, playerId, selectedTeam, selectedTeamId],
+  )
+  const toggleTeam = (id) =>
+    setSelectedTeamId((current) => (current === String(id) ? null : String(id)))
   const {
     played,
     wins,
@@ -176,25 +201,43 @@ const StatsLayout = ({ playerStats }) => {
 
       <Section>
         <SectionTitle>Equipos</SectionTitle>
+        <TeamsHint>
+          Elegí un equipo para ver solo los partidos de ese equipo.
+        </TeamsHint>
         <TeamsGrid>
           {[...teams]
             .sort((a, b) => a.name.localeCompare(b.name))
-            .map(({ id, name }) => (
-              <TeamChip key={id}>
-                <img src={`${database}/logos/${id}`} alt={name} />
-                <span>{name}</span>
-              </TeamChip>
-            ))}
+            .map(({ id, name }) => {
+              const active = selectedTeamId === String(id)
+              return (
+                <TeamChip
+                  key={id}
+                  type="button"
+                  $active={active}
+                  aria-pressed={active}
+                  onClick={() => toggleTeam(id)}
+                >
+                  <img src={`${database}/logos/${id}`} alt={name} />
+                  <span>{name}</span>
+                </TeamChip>
+              )
+            })}
         </TeamsGrid>
       </Section>
 
       <Section>
-        <SectionTitle>Partidos</SectionTitle>
-        {matches.length === 0 ? (
-          <p>Sin partidos jugados</p>
+        <SectionTitle>
+          {selectedTeam ? `Partidos con ${selectedTeam.name}` : 'Partidos'}
+        </SectionTitle>
+        {visibleMatches.length === 0 ? (
+          <p>
+            {selectedTeam
+              ? 'Sin partidos jugados con este equipo'
+              : 'Sin partidos jugados'}
+          </p>
         ) : (
           <MatchesGrid>
-            {matches.map(
+            {visibleMatches.map(
               ({
                 _id,
                 playerP1,

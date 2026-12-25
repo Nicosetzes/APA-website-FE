@@ -216,10 +216,23 @@ export const TeamsGrid = styled.div`
   justify-content: center;
 `
 
-export const TeamChip = styled.div`
+export const TeamsHint = styled.p`
+  color: #64748b;
+  font-size: 0.85rem;
+  margin: 0 0 0.75rem 0;
+  text-align: center;
+`
+
+export const TeamChip = styled.button`
   align-items: center;
-  background: #f8fafc;
-  border: 1px solid #e5e7eb;
+  background: ${({ $active }) => ($active ? '#fff' : '#f8fafc')};
+  border: ${({ $active }) =>
+    $active ? '2px solid var(--blue-900)' : '1px solid #e5e7eb'};
+  box-shadow: ${({ $active }) =>
+    $active ? '0 0 0 2px rgba(0, 74, 121, 0.15)' : 'none'};
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
   border-radius: 0.625rem;
   display: flex;
   flex-direction: column;
@@ -234,6 +247,11 @@ export const TeamChip = styled.div`
     background: #fff;
     border-color: var(--blue-900);
     transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--orange-900);
+    outline-offset: 2px;
   }
 
   img {

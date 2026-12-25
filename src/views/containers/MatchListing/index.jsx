@@ -1,6 +1,7 @@
 import ComparisonFilter from './ComparisonFilter'
 import DateFilter, { DateFilterProvider } from './DateFilter'
 import Pagination from '@mui/material/Pagination'
+import PeriodShortcuts from 'views/components/PeriodShortcuts'
 import { api } from 'api'
 import { motion } from 'framer-motion'
 import useDebouncedParam from './useDebouncedParam'
@@ -399,6 +400,14 @@ const MatchListing = () => {
           </FilterSection>
           <FilterSection>
             <FilterSectionTitle>Período de Fecha</FilterSectionTitle>
+            <PeriodShortcuts
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              onChange={(range) => {
+                setDateResetKey((key) => key + 1)
+                updateFilters(range)
+              }}
+            />
             <DateFilterProvider>
               <FilterGrid>
                 <DateFilter

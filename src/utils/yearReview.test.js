@@ -73,11 +73,33 @@ describe('shouldShowYearReviewBanner', () => {
         new Date('2027-02-01T03:00:00Z'),
       ),
     ).toBeNull()
+    // 30/12 en Argentina: todavía no.
+    expect(
+      shouldShowYearReviewBanner(
+        [review(2026)],
+        new Date('2026-12-30T15:00:00Z'),
+      ),
+    ).toBeNull()
+  })
+  test('el 31/12 anuncia el resumen final del año en curso (cerrado antes)', () => {
     // 31/12 a la noche en Argentina, aunque en UTC ya sea enero.
     expect(
       shouldShowYearReviewBanner(
         [review(2025)],
         new Date('2026-01-01T02:00:00Z'),
+      ),
+    ).toMatchObject({ year: 2025 })
+    expect(
+      shouldShowYearReviewBanner(
+        [review(2026)],
+        new Date('2026-12-31T15:00:00Z'),
+      ),
+    ).toMatchObject({ year: 2026 })
+    // Una vista previa del año en curso no se anuncia.
+    expect(
+      shouldShowYearReviewBanner(
+        [review(2026, { isPreview: true }), review(2025)],
+        new Date('2026-12-31T15:00:00Z'),
       ),
     ).toBeNull()
   })

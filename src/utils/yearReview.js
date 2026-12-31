@@ -94,17 +94,22 @@ const newestOf = (reviews) =>
   )
 
 /**
- * D12: el resumen que anuncia el banner del home, o `null`. Solo en enero
- * (hora argentina) y solo si el resumen final (no vista previa) más nuevo es
- * el del año anterior.
+ * D12: el resumen que anuncia el banner del home, o `null`. En enero (hora
+ * argentina), si el resumen final (no vista previa) más nuevo es el del año
+ * anterior; el 31/12, si es el del año en curso (cerrado antes).
  */
 export const shouldShowYearReviewBanner = (reviews, now = new Date()) => {
   const { year, month } = getArgentinaYearMonth(now)
-  if (month !== 1) return null
+  // El resumen se puede cerrar antes (desde el 31/12): ese día ya se anuncia
+  // el del año en curso. En enero, el del año anterior.
+  const shifted = new Date(new Date(now).getTime() - ARGENTINA_OFFSET_MS)
+  const isLastDay = month === 12 && shifted.getUTCDate() === 31
+  if (month !== 1 && !isLastDay) return null
+  const target = isLastDay ? year : year - 1
   const newestFinal = newestOf(
     (reviews ?? []).filter((review) => !review.isPreview),
   )
-  return newestFinal && newestFinal.year === year - 1 ? newestFinal : null
+  return newestFinal && newestFinal.year === target ? newestFinal : null
 }
 
 const hasPlayer = (review, playerId) =>

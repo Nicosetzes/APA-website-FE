@@ -1,6 +1,6 @@
 import * as React from 'react'
 import AccountCircle from '@mui/icons-material/AccountCircle'
-// import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import CreateIcon from '@mui/icons-material/Create'
@@ -93,8 +93,6 @@ const NavMenu = ({ handleClose, isOpen, anchorEl }) => {
           </NavLink>
         </MenuItem>
         <Divider sx={{ borderColor: 'var(--blue-900)' }} />
-        {/* RESUMEN ANUAL: oculto hasta el 1/1 (descomentar este bloque y el
-            import de AutoAwesomeIcon). La ruta /year-review sigue activa.
         <MenuItem onClick={handleClose}>
           <ListItemIcon>
             <AutoAwesomeIcon htmlColor="var(--blue-900)" fontSize="small" />
@@ -104,7 +102,6 @@ const NavMenu = ({ handleClose, isOpen, anchorEl }) => {
           </NavLink>
         </MenuItem>
         <Divider sx={{ borderColor: 'var(--blue-900)' }} />
-        */}
         <MenuItem onClick={handleClose}>
           <ListItemIcon>
             <EmojiEventsIcon htmlColor="var(--blue-900)" fontSize="small" />

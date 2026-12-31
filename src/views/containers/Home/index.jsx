@@ -2,7 +2,7 @@ import { Image } from 'cloudinary-react'
 import { Loader } from 'views/components'
 import Markdown from 'markdown-to-jsx'
 import { StyledHome } from './styled'
-// import YearReviewBanner from 'views/components/YearReviewBanner'
+import YearReviewBanner from 'views/components/YearReviewBanner'
 import axios from 'axios'
 import { formatDate } from 'utils/dates'
 import { formatPlayedAt } from 'utils/playedAt'
@@ -174,9 +174,7 @@ const Home = () => {
             <img src="/images/leo.png" />
           </div>
         </div>
-        {/* Banner del Resumen APA: oculto hasta el 1/1 (descomentar esta línea
-            y el import de YearReviewBanner). */}
-        {/* <YearReviewBanner /> */}
+        <YearReviewBanner />
         <div className="container__accolades">
           <div className="box__champion">
             <div className="champion-title">CAMPEÓN VIGENTE</div>

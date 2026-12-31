@@ -290,6 +290,7 @@ export const buildPlayerYear = (overrides = {}) => ({
     goalsForPerMatch: ranking(4.68, 1),
     goalsAgainstPerMatch: ranking(3.36, 1),
     ratingChange: ranking(-10.9, 3),
+    performanceVsExpected: ranking(-0.5, 3),
   },
   archetype: {
     key: 'king',

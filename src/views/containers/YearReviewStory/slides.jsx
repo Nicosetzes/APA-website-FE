@@ -488,10 +488,34 @@ const STREAK_ROWS = [
 ]
 
 const FormSlide = ({ data }) => {
-  const { performanceVsExpected, streaks } = data.player
+  const { performanceVsExpected, streaks, rankings } = data.player
+  const year = performanceVsExpected?.all
+  const yearRank = rankings?.performanceVsExpected
   return (
     <>
       <SlideHeader icon="form">Forma</SlideHeader>
+      {year?.matches > 0 && (
+        <FeatureHighlight className="year-performance">
+          <div className="title">En todo el año, contra lo esperado</div>
+          <BigNumber>
+            {formatSigned(year.differencePercentagePoints)}
+            <small>pp</small>
+          </BigNumber>
+          <div className="meta">
+            {formatPercentage(year.actualPercentage)} real vs{' '}
+            {formatPercentage(year.expectedPercentage)} esperado en{' '}
+            {formatNumber(year.matches)} partidos
+          </div>
+          {yearRank && (
+            <div className="meta">
+              <Rank $rank={yearRank.rank} data-rank={yearRank.rank}>
+                #{yearRank.rank}
+              </Rank>{' '}
+              de {yearRank.of} en el grupo
+            </div>
+          )}
+        </FeatureHighlight>
+      )}
       <SectionLabel>Contra lo esperado</SectionLabel>
       <List>
         {EXPECTATION_ROWS.map(([key, label]) => {

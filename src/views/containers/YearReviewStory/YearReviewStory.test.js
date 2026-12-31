@@ -225,6 +225,12 @@ describe('diapositivas', () => {
     await renderSlide(data, 'form')
     expect(container.textContent).toContain('Como no favorito')
     expect(container.textContent).not.toContain('Como punto')
+    const year = $('.year-performance')
+    expect(year.textContent).toContain('En todo el año, contra lo esperado')
+    expect(year.textContent).toContain('-0,5')
+    expect(year.textContent).toContain('65,9% real vs 66,3% esperado en 186')
+    expect(year.querySelector('[data-rank="3"]').textContent).toBe('#3')
+    expect(year.textContent).toContain('de 5 en el grupo')
     await renderSlide(data, 'overall')
     expect(container.textContent).toContain(
       'Tu récord según el overall (fuerza) de tu equipo',
